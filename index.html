@@ -20,13 +20,29 @@ section{padding:clamp(40px,7vw,80px) 0}
 .lead{max-width:62ch;margin:10px 0 24px;color:var(--soft)}
 a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#gate{min-height:100svh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px 16px;background:var(--sky)}#gate[hidden],#site[hidden]{display:none}
+#gate svg{width:130px;margin-bottom:14px}#gate p{margin:12px 0 22px;font-size:18px}
+#pwrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#pw{flex:1 1 220px;max-width:320px;height:50px;padding:0 14px;border:2px solid var(--hill2);border-radius:10px;background:var(--bg);color:var(--ink);font:17px Cabin,"Trebuchet MS",sans-serif}#pw:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#gate #open{background:var(--red);border-color:var(--red);color:var(--bg);padding:0 22px}#gate #msg{min-height:3em;margin:12px 0 0;font-size:17px;font-weight:600}
 </style></head><body>
+<main id="gate"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 18h4v13h-4z" fill="var(--bark)"/><path d="M16 1A11 11 0 0 0 16 23Z" fill="#6fae4f"/><path d="M16 1A11 11 0 0 1 16 23Z" fill="#eebb45"/></svg><h1>The Beem family tree</h1><p>Enter the family password to come in.</p>
+<form id="lock"><label for="pw">Family password</label><div id="pwrow"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" required><button class="go" id="open">Open the tree</button></div><p id="msg" role="status"></p></form></main>
+<div id="site" hidden>
 <style>
 header{background:var(--sky);position:relative;overflow:hidden;padding-top:32px;text-align:center}
 h1{font-size:clamp(40px,8vw,72px)}
 header p{max-width:44ch;margin:12px auto 8px;font-size:18px}
 #tree{display:block;position:relative;z-index:2;width:100%;max-width:760px;margin:auto}
-#hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:24%}
+#top{position:relative}#hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:28%}
+#fam{position:relative;z-index:1;margin-top:-1px;background:var(--hill2);padding-bottom:36px}
+#roots{display:block;width:100%;height:64px;overflow:visible}#roots path{fill:none;stroke:var(--bark);stroke-width:12;vector-effect:non-scaling-stroke}
+#cols{display:grid;gap:clamp(8px,3vw,36px);align-items:start;text-align:left}
+#cols ul{list-style:none;margin:0;padding:0 0 0 clamp(9px,2vw,20px)}#cols li{position:relative;padding-top:10px}
+#cols li::before{content:"";position:absolute;left:calc(-1*clamp(9px,2vw,20px)/2);top:0;bottom:0;border-left:4px solid var(--bark)}#cols li:last-child::before{bottom:auto;height:32px}
+#cols li::after{content:"";position:absolute;left:calc(-1*clamp(9px,2vw,20px)/2);top:30px;width:calc(clamp(9px,2vw,20px)/2);border-top:4px solid var(--bark)}
+.kin{display:block;width:100%;min-height:44px;padding:6px clamp(6px,1.5vw,14px);border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:600 clamp(14px,3.9vw,17px)/1.2 Cabin,"Trebuchet MS",sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.kin small{display:block;font-size:.86em;font-weight:400;color:var(--soft)}.kin.top{background:#eebb45;color:#14230f;text-align:center;font-size:clamp(17px,4.6vw,21px)}.kin.top small{color:inherit}
+.kin:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.kin.on{box-shadow:0 0 0 4px var(--ink)}
 #tree path[data-n]{cursor:pointer;stroke:var(--sky);stroke-width:1.2}
 #tree path.no{fill:light-dark(#ffffff70,#ffffff10)}
 #tree path.x{fill:#8c2f1f}
@@ -36,25 +52,22 @@ header p{max-width:44ch;margin:12px auto 8px;font-size:18px}
 @media(max-width:640px){#tree .r2{display:none}}
 </style>
 <header><div class="in"><h1>The Beem family tree</h1>
-<p>About 280 ancestors of Larry and Lolly Beem, back to the 1600s. Tap a leaf to meet someone.</p></div>
-<svg id="hills" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill)" d="M0 90C200 20 380 40 560 80S860 100 1000 40V200H0Z"/><path fill="var(--hill2)" d="M0 150C220 90 420 110 600 130S880 150 1000 110V200H0Z"/></svg>
-<svg id="tree" viewBox="0 0 700 720" role="img" aria-label="A tree whose leaves are the ancestors of Larry, in green, and Lolly, in gold"></svg></header>
+<p>The leaves are Larry and Lolly’s ancestors, back to the 1600s. Their children, grandchildren and great-grandchildren grow from the roots. Tap anyone.</p></div>
+<div id="top"><svg id="hills" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill)" d="M0 90C200 20 380 40 560 80S860 100 1000 40V200H0Z"/><path fill="var(--hill2)" d="M0 150C220 90 420 110 600 130S880 150 1000 110V200H0Z"/></svg>
+<svg id="tree" viewBox="0 0 700 720" role="img" aria-label="A tree whose leaves are the ancestors of Larry, in green, and Lolly, in gold"></svg></div>
+<div id="fam"><div class="in"><svg id="roots" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><div id="cols"></div></div></div></header>
 <style>
 #key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 26px;padding:0;list-style:none}
 #key li{display:flex;align-items:center;gap:8px}#key b{width:20px;height:20px;border-radius:5px;flex:none}
 label{display:block;font-weight:600;margin-bottom:6px}
 #q{width:100%;max-width:460px;height:50px;padding:0 14px;border:2px solid var(--hill2);border-radius:10px;background:var(--bg);color:var(--ink);font:17px Cabin,"Trebuchet MS",sans-serif}
-#q:focus-visible,.go:focus-visible,summary:focus-visible,#lines a:focus-visible,.life:focus-visible,#close:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-#pwrow{display:flex;flex-wrap:wrap;gap:10px}#pw{flex:1 1 220px;max-width:360px;height:50px;padding:0 14px;border:2px solid var(--hill2);border-radius:10px;background:var(--bg);color:var(--ink);font:17px Cabin,"Trebuchet MS",sans-serif}#pw:focus-visible{outline:3px solid var(--red);outline-offset:2px}#open{background:var(--red);border-color:var(--red);color:var(--bg);padding:0 22px}#msg{min-height:1.5em;margin:10px 0 0;font-weight:600}
-#kin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin-top:20px}#kin:empty{display:none}
-#kin>div{border-radius:14px;padding:18px;background:var(--sky)}#kin h3{margin-bottom:8px}
-#kin ul{list-style:none;margin:0;padding:0}#kin li{padding:5px 0;font-weight:600}#kin li ul{margin:4px 0 0 8px;padding-left:16px;border-left:3px solid var(--hill)}#kin li li{font-weight:400}
+#q:focus-visible,.go:focus-visible,summary:focus-visible,.lines a:focus-visible,.life:focus-visible,#close:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .go{min-height:44px;padding:6px 12px;border:1px solid var(--soft);border-radius:10px;background:none;color:inherit;font:600 16px/1.2 Cabin,"Trebuchet MS",sans-serif;text-align:left;cursor:pointer}
 </style>
 <section style="padding-bottom:0"><div class="in">
 <ul id="key"><li><b style="background:#6fae4f"></b>Larry’s side</li><li><b style="background:#eebb45"></b>Lolly’s side</li><li><b style="background:#8c2f1f"></b>Dates don’t add up</li><li><b style="border:1px dashed var(--soft)"></b>Not found yet</li></ul>
-<label for="q">Find an ancestor</label><input id="q" type="search" autocomplete="off" placeholder="Try Beem, Cody or Davenport"><div id="hits" aria-live="polite"></div></div></section>
+<label for="q">Find someone</label><input id="q" type="search" autocomplete="off" placeholder="Try Beem, Cody or Davenport"><div id="hits" aria-live="polite"></div></div></section>
 <style>
 .life{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 16px;align-items:center;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:600 17px/1.25 Cabin,"Trebuchet MS",sans-serif;text-align:left;cursor:pointer}
 .life small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
@@ -63,9 +76,6 @@ label{display:block;font-weight:600;margin-bottom:6px}
 #axis{position:relative;height:24px;margin-left:226px;font-size:14px;color:var(--soft)}#axis b{position:absolute;transform:translateX(-50%);font-weight:500}
 @media(max-width:640px){.life{grid-template-columns:minmax(0,1fr)}#axis{margin-left:0}}
 </style>
-<section id="today" hidden style="padding-bottom:0"><div class="in"><h2>Larry and Lolly’s family today</h2>
-<form id="lock"><p class="lead">This part is just for family. Enter the family password to see everyone.</p><label for="pw">Family password</label><div id="pwrow"><input id="pw" type="password" autocomplete="current-password" required><button class="go" id="open">Unlock</button></div><p id="msg" role="status"></p></form>
-<div id="kin"></div></div></section>
 <section><div class="in"><h2>Eight Beems in a row</h2><p class="lead">Father to son, from Richard Boehm to Larry. Each bar is one lifetime, so where bars overlap, both men were alive.</p>
 <div id="axis"></div><div id="lifes"></div></div></section>
 <style>
@@ -87,18 +97,18 @@ label{display:block;font-weight:600;margin-bottom:6px}
 <section><div class="in"><h2>Are we related to Buffalo Bill?</h2><p class="lead" style="color:inherit">It’s a family story, and Wilma was born a Cody. But the 1850 and 1860 censuses say her great-grandfather, Edward Cody, was born in Ireland. Buffalo Bill’s father was born in Toronto and his grandfather in Massachusetts, so the two Cody families don’t appear to be connected. A link through another branch is still possible.</p>
 <button class="go" data-n="72">See Edward Cody</button></div></section>
 <style>
-#lines>div{border-top:1px solid var(--line)}
-#lines details details,#lines details .leaf{margin-left:14px;border-top:1px solid var(--line)}
-#lines summary,#lines .leaf{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none;cursor:pointer}
-#lines summary::-webkit-details-marker{display:none}
-#lines summary::before{content:"+";flex:none;width:18px;font-weight:700;font-size:22px;color:var(--red)}
-#lines details[open]>summary::before{content:"–"}#lines .leaf{padding-left:28px;cursor:default}
-#lines a{flex:1;padding:9px 0;font-weight:600;text-decoration:none;cursor:pointer}#lines small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.lines>div{border-top:1px solid var(--line)}
+.lines details details,.lines details .leaf{margin-left:14px;border-top:1px solid var(--line)}
+.lines summary,.lines .leaf{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none;cursor:pointer}
+.lines summary::-webkit-details-marker{display:none}
+.lines summary::before{content:"+";flex:none;width:18px;font-weight:700;font-size:22px;color:var(--red)}
+.lines details[open]>summary::before{content:"–"}.lines .leaf{padding-left:28px;cursor:default}
+.lines a{flex:1;padding:9px 0;font-weight:600;text-decoration:none;cursor:pointer}.lines small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 .src{list-style:none;margin:0 0 40px;padding:0;columns:2 320px;column-gap:36px}.src li{break-inside:avoid;padding:10px 0;border-top:1px solid var(--line)}.src a{font-weight:600}
 </style>
-<section style="padding-top:0"><div class="in"><h2>Every family line</h2><p class="lead">Tap + to go back a generation, or a name for details.</p><div id="lines"></div></div></section>
+<section style="padding-top:0"><div class="in"><h2>Every family line</h2><p class="lead">Tap + to open the next generation, or a name for details.</p><h3 style="margin:0 0 8px">Larry and Lolly’s family today</h3><div class="lines" id="desc"></div><h3 style="margin:36px 0 8px">Their ancestors</h3><div class="lines" id="lines"></div></div></section>
 <section style="padding-top:0"><div class="in"><h2>How sure is this?</h2><p class="lead">Larry, Lolly and their parents are documented in obituaries and graves. Most earlier names come from FamilySearch’s shared tree, which its users build, and haven’t been checked against original records. Treat them as leads. If you have a family Bible, certificate or old photo that confirms or corrects something, tell Brandon.</p>
-<p class="lead">Living family members aren’t shown on the open part of this page, because anyone with the link can see it.</p>
+<p class="lead">The names of living relatives are encrypted, so only people with the family password can see them.</p>
 <h3 style="margin-bottom:12px">Sources</h3><ul class="src" id="src"></ul></div></section>
 <style>
 #sheet{position:fixed;z-index:9;left:0;right:0;bottom:0;margin:auto;max-width:640px;max-height:58vh;overflow-y:auto;padding:20px 16px 26px;border-radius:18px 18px 0 0;background:var(--bg);box-shadow:0 -6px 34px #0006}
@@ -106,7 +116,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
 #close{position:absolute;right:12px;top:14px}
 dl{margin:0}dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}dd{margin:0;font-weight:600;display:flex;flex-wrap:wrap;gap:8px}
 </style>
-<aside id="sheet" aria-live="polite" hidden><h2 id="name"></h2><p id="role"></p><button class="go" id="close">Close</button><dl id="facts"></dl></aside>
+<aside id="sheet" aria-live="polite" hidden><h2 id="name"></h2><p id="role"></p><button class="go" id="close">Close</button><dl id="facts"></dl></aside></div>
 <script>
 {
 // Ancestors by number: Larry is 4 and Lolly is 5. The father of n is 2n and the mother is 2n+1. [name, born, died], 0 = unknown.
@@ -143,37 +153,63 @@ const row=n=>`<a role="button" tabindex="0" data-n="${n}">${A[n][0]}<small>${[re
 const nest=n=>{const k=[2*n,2*n+1].filter(x=>A[x]);return k.length?`<details><summary>${row(n)}</summary>${k.map(nest).join("")}</details>`:`<div class="leaf">${row(n)}</div>`};
 $("lines").innerHTML=[8,9,10,11].map(n=>`<div>${nest(n)}</div>`).join("");
 $("src").innerHTML=Object.keys(S).map(k=>`<li>${link(k)}<br>${S[k][2]}</li>`).join("");
-$("q").addEventListener("input",()=>{const t=$("q").value.trim().toLowerCase(),m=t.length<2?[]:Object.keys(A).filter(n=>A[n][0].toLowerCase().includes(t));
- $("hits").innerHTML=t.length<2?"":m.length?m.slice(0,24).map(btn).join("")+(m.length>24?`<span>and ${m.length-24} more</span>`:""):"No one by that name yet."});
+$("q").addEventListener("input",()=>{const t=$("q").value.trim().toLowerCase(),k=t.length<2?[]:K.filter(o=>o.all.toLowerCase().includes(t)),m=t.length<2?[]:Object.keys(A).filter(n=>A[n][0].toLowerCase().includes(t));
+ $("hits").innerHTML=t.length<2?"":k.length+m.length?k.map(kb).join("")+m.slice(0,24).map(btn).join("")+(m.length>24?`<span>and ${m.length-24} more</span>`:""):"No one by that name yet."});
+// Living family, filled in after the password: name, partner, parent, kids and generation (0 = Larry and Lolly's children).
+let K=[];
+const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const kb=o=>`<button class="go" data-k="${o.i}">${esc(o.n)}</button>`;
+const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a.at(-1);
+const kr=g=>"Larry and Lolly’s "+(g===0?"child":g===1?"grandchild":"great-".repeat(g-1)+"grandchild");
+// What ancestor n is to someone u generations below them.
+const anc=(u,n)=>{const w=n%2?"mother":"father",c=u-2;return u===1?w:u===2?"grand"+w:c===1?"great-grand"+w:`${c}${c===2?"nd":c===3?"rd":"th"} great-grand${w}`};
+function sheet(name,role,f){$("name").textContent=name;$("role").textContent=role;$("facts").innerHTML=f.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");off();$("sheet").hidden=false;$("sheet").scrollTop=0}
+function showKin(i){const o=K[i],p=K[o.p],sib=K.filter(x=>x.p===o.p&&x!==o),f=[];
+ if(o.w)f.push(["Partner",esc(o.w)]);
+ f.push(["Parents",p?`<button class="go" data-k="${p.i}">${esc(p.all)}</button>`:btn(4)+btn(5)]);
+ if(sib.length)f.push(["Siblings",sib.map(kb).join("")]);
+ if(o.k.length)f.push(["Children",o.k.map(kb).join("")]);
+ let q=p;const up=[];while(q){up.push(q);q=K[q.p]}
+ if(up.length)f.push([up.length===1?"Grandparents":"Back to","<span>"+(up.length>1?up.slice(1).map(x=>esc(x.all)).join(", then ")+", then ":"")+"Larry and Lolly</span>"]);
+ sheet(o.n,kr(o.g),f);$("cols").querySelector(`[data-k="${i}"]`)?.classList.add("on")}
 function show(n){const a=A[n],[x=[],src]=MORE[n]||[],f=[...x],has=k=>x.some(e=>e[0]===k);
  if(a[2]&&!has("Died"))f.unshift(["Died",a[2]]);if(a[1]&&!has("Born"))f.unshift(["Born",a[1]]);
  if(FLAG[n])f.unshift(["Problem",FLAG[n]+" This link needs checking."]);
  const p=[2*n,2*n+1].filter(k=>A[k]);f.push(["Parents",p.length?p.map(btn).join(""):"Not found yet"]);
  if(A[n^1])f.push([n%2?"Husband":"Wife",btn(n^1)]);
  if(n>7)f.push(["Child",btn(n>>1)]);
+ const gen=[...new Set(K.map(o=>o.g))].sort();if(gen.length)f.push(["To family now","<span>"+gen.map(g=>`${g?["","Grandchildren","Great-grandchildren"][g]||"Next generation":esc(list(K.filter(o=>!o.g).map(o=>o.n)))}: <span style="font-weight:400">${anc(depth(n)+g+1,n)}</span>`).join("<br>")+"</span>"]);
  const s=src||[{8:"fs",9:"fsw",10:"fsd",11:"fsr"}[n>>(depth(n)-1)]];
  f.push([s.length>1?"Sources":"Source",`<span>${s.map(link).join("<br>")}</span>`]);
  if(n>15&&!MORE[n])f.push(["Certainty","From FamilySearch’s user-built tree, not checked against original records"]);
- $("name").textContent=a[0];$("role").textContent=cap(rel(n));
- $("facts").innerHTML=f.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
- off();$("tree").querySelector(`[data-n="${n}"]`)?.classList.add("on");$("sheet").hidden=false;$("sheet").scrollTop=0}
-function off(){for(const e of $("tree").querySelectorAll(".on"))e.classList.remove("on")}
+ sheet(a[0],cap(rel(n)),f);
+ $("tree").querySelector(`[data-n="${n}"]`)?.classList.add("on")}
+function off(){for(const e of document.querySelectorAll("header .on"))e.classList.remove("on")}
 function hide(){$("sheet").hidden=true;off()}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-n]");if(t){e.preventDefault();show(+t.dataset.n)}});
-$("lines").addEventListener("keydown",e=>{if(e.target.dataset.n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();show(+e.target.dataset.n)}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-n],[data-k]");if(t){e.preventDefault();t.dataset.k?showKin(+t.dataset.k):show(+t.dataset.n)}});
+for(const l of ["lines","desc"])$(l).addEventListener("keydown",e=>{const d=e.target.dataset;if((d.n||d.k)&&(e.key==="Enter"||e.key===" ")){e.preventDefault();d.k?showKin(+d.k):show(+d.n)}});
 // Living family: family.json holds an encrypted outline, one person per line, indented under their parent.
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-let box=null;
-fetch("family.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j?.data){box=j;$("today").hidden=false}}).catch(()=>{});
-function kin(t){const top={k:[]},st=[[-1,top]];
- for(const l of t.split("\n")){if(!l.trim())continue;const d=l.search(/\S/),o={n:l.trim(),k:[]};while(st.at(-1)[0]>=d)st.pop();st.at(-1)[1].k.push(o);st.push([d,o])}
- const ul=k=>{const u=document.createElement("ul");for(const o of k){const i=document.createElement("li");i.textContent=o.n;if(o.k.length)i.append(ul(o.k));u.append(i)}return u};
- $("kin").replaceChildren(...top.k.map(o=>{const c=document.createElement("div"),h=document.createElement("h3");h.textContent=o.n;c.append(h,ul(o.k));return c}))}
-$("lock").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="Checking…";
- try{const m=await crypto.subtle.importKey("raw",new TextEncoder().encode($("pw").value.trim().normalize("NFC")),"PBKDF2",false,["deriveKey"]);
-  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(box.salt),iterations:box.rounds},m,{name:"AES-GCM",length:256},false,["decrypt"]);
-  kin(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.data))));$("lock").hidden=true;$("pw").value=""}
- catch{$("msg").textContent="That password didn’t work. Check the spelling and capital letters."}});
+const load=()=>fetch("family.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+let box=load().catch(()=>null);
+function kin(t){K=[];const top=[],st=[[-1,null]];
+ for(const l of t.split("\n")){if(!l.trim())continue;const d=l.search(/\S/);while(st.length>1&&st.at(-1)[0]>=d)st.pop();
+  const all=l.trim(),[n,...w]=all.split(/ (?:and|&) /),up=st.at(-1)[1],o={i:K.length,all,n,w:w.join(" and "),p:up?up.i:-1,g:up?up.g+1:0,k:[]};K.push(o);(up?up.k:top).push(o);st.push([d,o])}
+ const tag=(o,c="")=>`<button class="kin ${c}" data-k="${o.i}">${esc(o.n)}${o.w?`<small>and ${esc(o.w)}</small>`:""}</button>`;
+ const ul=k=>k.length?`<ul>${k.map(o=>`<li>${tag(o)}${ul(o.k)}</li>`).join("")}</ul>`:"";
+ $("cols").style.gridTemplateColumns=`repeat(${top.length},minmax(0,1fr))`;
+ $("cols").innerHTML=top.map(o=>`<div>${tag(o,"top")}${ul(o.k)}</div>`).join("");
+ $("roots").innerHTML=top.map((o,i)=>{const x=(i+.5)/top.length*100;return `<path d="M50 -8C50 22 ${x} 8 ${x} 42"/>`}).join("");
+ const r=o=>`<a role="button" tabindex="0" data-k="${o.i}">${esc(o.all)}<small>${kr(o.g)}</small></a>`,ns=o=>o.k.length?`<details><summary>${r(o)}</summary>${o.k.map(ns).join("")}</details>`:`<div class="leaf">${r(o)}</div>`;
+ $("desc").innerHTML=top.map(o=>`<div>${ns(o)}</div>`).join("")}
+$("lock").addEventListener("submit",async e=>{e.preventDefault();$("msg").textContent="Opening…";$("open").disabled=true;
+ const j=await box||await (box=load().catch(()=>null));
+ if(!j)$("msg").textContent="The family list didn’t load. Refresh the page and try again.";
+ else try{const m=await crypto.subtle.importKey("raw",new TextEncoder().encode($("pw").value.trim().normalize("NFC")),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(j.salt),iterations:j.rounds},m,{name:"AES-GCM",length:256},false,["decrypt"]);
+  kin(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},key,b64(j.data))));$("gate").hidden=true;$("site").hidden=false;$("pw").value="";scrollTo(0,0)}
+ catch{$("msg").textContent="That password didn’t work. Check the spelling and capital letters."}
+ $("open").disabled=false});
 $("close").addEventListener("click",hide);
 addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
 }
