@@ -111,12 +111,13 @@ label{display:block;font-weight:600;margin-bottom:6px}
 <p class="lead">The names of living relatives are encrypted, so only people with the family password can see them.</p>
 <h3 style="margin-bottom:12px">Sources</h3><ul class="src" id="src"></ul></div></section>
 <style>
-#sheet{position:fixed;z-index:9;left:0;right:0;bottom:0;margin:auto;max-width:640px;max-height:58vh;overflow-y:auto;padding:20px 16px 26px;border-radius:18px 18px 0 0;background:var(--bg);box-shadow:0 -6px 34px #0006}
-#sheet[hidden]{display:none}#sheet h2{font-size:32px;padding-right:84px}#role{margin:4px 0 14px;color:var(--soft)}
-#close{position:absolute;right:12px;top:14px}
+html:has(#sheet[open]){overflow:hidden;scrollbar-gutter:stable}
+#sheet{width:min(640px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0 20px 20px;border:0;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);box-shadow:0 10px 50px #0008}
+#sheet::backdrop{background:#0b1a1299}
+#head{position:sticky;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 0 12px;background:var(--bg)}#sheet h2{font-size:32px}#role{margin:4px 0 0;color:var(--soft)}#close{flex:none}
 dl{margin:0}dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}dd{margin:0;font-weight:600;display:flex;flex-wrap:wrap;gap:8px}
 </style>
-<aside id="sheet" aria-live="polite" hidden><h2 id="name"></h2><p id="role"></p><button class="go" id="close">Close</button><dl id="facts"></dl></aside></div>
+<dialog id="sheet" aria-labelledby="name"><div id="head"><div><h2 id="name"></h2><p id="role"></p></div><button class="go" id="close">Close</button></div><dl id="facts"></dl></dialog></div>
 <script>
 {
 // Ancestors by number: Larry is 4 and Lolly is 5. The father of n is 2n and the mother is 2n+1. [name, born, died], 0 = unknown.
@@ -163,7 +164,7 @@ const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a.at(-
 const kr=g=>"Larry and Lolly’s "+(g===0?"child":g===1?"grandchild":"great-".repeat(g-1)+"grandchild");
 // What ancestor n is to someone u generations below them.
 const anc=(u,n)=>{const w=n%2?"mother":"father",c=u-2;return u===1?w:u===2?"grand"+w:c===1?"great-grand"+w:`${c}${c===2?"nd":c===3?"rd":"th"} great-grand${w}`};
-function sheet(name,role,f){$("name").textContent=name;$("role").textContent=role;$("facts").innerHTML=f.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");off();$("sheet").hidden=false;$("sheet").scrollTop=0}
+function sheet(name,role,f){$("name").textContent=name;$("role").textContent=role;$("facts").innerHTML=f.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");off();if(!$("sheet").open)$("sheet").showModal();$("sheet").scrollTop=0}
 function showKin(i){const o=K[i],p=K[o.p],sib=K.filter(x=>x.p===o.p&&x!==o),f=[];
  if(o.w)f.push(["Partner",esc(o.w)]);
  f.push(["Parents",p?`<button class="go" data-k="${p.i}">${esc(p.all)}</button>`:btn(4)+btn(5)]);
@@ -185,7 +186,7 @@ function show(n){const a=A[n],[x=[],src]=MORE[n]||[],f=[...x],has=k=>x.some(e=>e
  sheet(a[0],cap(rel(n)),f);
  $("tree").querySelector(`[data-n="${n}"]`)?.classList.add("on")}
 function off(){for(const e of document.querySelectorAll("header .on"))e.classList.remove("on")}
-function hide(){$("sheet").hidden=true;off()}
+function hide(){$("sheet").close()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-n],[data-k]");if(t){e.preventDefault();t.dataset.k?showKin(+t.dataset.k):show(+t.dataset.n)}});
 for(const l of ["lines","desc"])$(l).addEventListener("keydown",e=>{const d=e.target.dataset;if((d.n||d.k)&&(e.key==="Enter"||e.key===" ")){e.preventDefault();d.k?showKin(+d.k):show(+d.n)}});
 // Living family: family.json holds an encrypted outline, one person per line, indented under their parent.
@@ -210,7 +211,6 @@ $("lock").addEventListener("submit",async e=>{e.preventDefault();$("msg").textCo
   kin(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},key,b64(j.data))));$("gate").hidden=true;$("site").hidden=false;$("pw").value="";scrollTo(0,0)}
  catch{$("msg").textContent="That password didn’t work. Check the spelling and capital letters."}
  $("open").disabled=false});
-$("close").addEventListener("click",hide);
-addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+$("close").addEventListener("click",hide);$("sheet").addEventListener("close",off);$("sheet").addEventListener("click",e=>{if(e.target===$("sheet")){const r=$("sheet").getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hide()}});
 }
 </script></body></html>
